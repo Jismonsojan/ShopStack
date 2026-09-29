@@ -39,6 +39,10 @@ export const updateUser = async (
         .where(eq(users.id, id))
         .returning();
 
+    if (!user) {
+        throw new Error(`User with id ${id} not found`);
+    }
+
     return user;
 };
 
@@ -48,18 +52,26 @@ export const deleteUser = async (id: string) => {
         .where(eq(users.id, id))
         .returning();
 
+    if (!user) {
+        throw new Error(`User with id ${id} not found`);
+    }
+
     return user;
 };
 
-// Create user if it doesn't exist, otherwise update it
+// Create user if it doesn't exist,
+// otherwise update the existing user.
 export const upsertUser = async (data: NewUser) => {
-    const existingUser = await getUserById(data.id);
+    const [user] = await db
+        .insert(users)
+        .values(data)
+        .onConflictDoUpdate({
+            target: users.id,
+            set: data,
+        })
+        .returning();
 
-    if (existingUser) {
-        return updateUser(data.id, data);
-    }
-
-    return createUser(data);
+    return user;
 };
 
 
@@ -81,10 +93,9 @@ export const getAllProducts = async () => {
         with: {
             user: true,
         },
-        orderBy: (products,{desc}) => [desc(products.createdAt)] 
-        //Desc means: you will see the latest products first
-        // the square brackets are required because Drizzle ORM's orderby expects an array,
-        //even for a single column
+        orderBy: (products, { desc }) => [
+            desc(products.createdAt),
+        ],
     });
 };
 
@@ -94,9 +105,13 @@ export const getProductById = async (id: string) => {
         with: {
             user: true,
             comments: {
-                with: {user:true},
-                orderBy: (comments,{desc}) => [desc(comments.createdAt)] 
-            }
+                with: {
+                    user: true,
+                },
+                orderBy: (comments, { desc }) => [
+                    desc(comments.createdAt),
+                ],
+            },
         },
     });
 };
@@ -107,7 +122,9 @@ export const getProductsByUserId = async (userId: string) => {
         with: {
             user: true,
         },
-        orderBy: (products,{desc}) => [desc(products.createdAt)] 
+        orderBy: (products, { desc }) => [
+            desc(products.createdAt),
+        ],
     });
 };
 
@@ -121,6 +138,10 @@ export const updateProduct = async (
         .where(eq(products.id, id))
         .returning();
 
+    if (!product) {
+        throw new Error(`Product with id ${id} not found`);
+    }
+
     return product;
 };
 
@@ -129,6 +150,10 @@ export const deleteProduct = async (id: string) => {
         .delete(products)
         .where(eq(products.id, id))
         .returning();
+
+    if (!product) {
+        throw new Error(`Product with id ${id} not found`);
+    }
 
     return product;
 };
@@ -151,14 +176,22 @@ export const getCommentById = async (id: string) => {
     return db.query.comments.findFirst({
         where: eq(comments.id, id),
         with: {
-            user:true,
-        }
+            user: true,
+        },
     });
 };
 
-export const getCommentsByProductId = async (productId: string) => {
+export const getCommentsByProductId = async (
+    productId: string
+) => {
     return db.query.comments.findMany({
         where: eq(comments.productId, productId),
+        with: {
+            user: true,
+        },
+        orderBy: (comments, { desc }) => [
+            desc(comments.createdAt),
+        ],
     });
 };
 
@@ -172,6 +205,10 @@ export const updateComment = async (
         .where(eq(comments.id, id))
         .returning();
 
+    if (!comment) {
+        throw new Error(`Comment with id ${id} not found`);
+    }
+
     return comment;
 };
 
@@ -181,6 +218,9 @@ export const deleteComment = async (id: string) => {
         .where(eq(comments.id, id))
         .returning();
 
+    if (!comment) {
+        throw new Error(`Comment with id ${id} not found`);
+    }
+
     return comment;
 };
-
