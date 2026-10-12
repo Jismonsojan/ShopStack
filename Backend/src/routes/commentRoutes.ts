@@ -8,6 +8,6 @@ const router = Router();
 router.post("/:productId", requireAuth(), commentController.createComment);
 
 // DELETE /api/comments/:productId - Delete comment to product
-router.delete("/:productId", requireAuth(), commentController.deleteComment);
+router.delete("/:commentId", requireAuth(), commentController.deleteComment);
 
 export default router;
