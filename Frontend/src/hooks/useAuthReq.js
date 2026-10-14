@@ -2,28 +2,35 @@ import { useAuth } from "@clerk/react";
 import { useEffect } from "react";
 import api from "../lib/axios";
 
-function useAuthReq(){
-    const { isSignedIn, getToken, isLoaded } = useAuth();
+let isInterceptorRegistered = false;
 
-    //include the token to the request headers
-    useEffect(()=>{
-        if(!isLoaded) return;
-       // An interceptor is a function that runs automatically before Axios sends a request.
-        const interceptor = api.interceptors.request.use(async (config) => {
-            if(isSignedIn) {
-                const token = await getToken();
+function useAuthReq() {
+  const { isSignedIn, getToken, isLoaded } = useAuth();
 
-                if(token) {
-                    config.headers.Authorization = `Bearer ${token}`;
-                }
-            }
-            return config;
-        });
+  //include the token to the request headers
+  useEffect(() => {
+    if (isInterceptorRegistered) return;
+    isInterceptorRegistered = true;
 
-        return () => {api.interceptors.request.eject(interceptor)};
-    },[isLoaded, isSignedIn, getToken]);
+    // An interceptor is a function that runs automatically before Axios sends a request.
+    const interceptor = api.interceptors.request.use(async (config) => {
+      if (isSignedIn) {
+        const token = await getToken();
 
-    return { isSignedIn, isClerkLoaded: isLoaded};
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
+      }
+      return config;
+    });
+
+    return () => {
+      api.interceptors.request.eject(interceptor);
+      isInterceptorRegistered = false;
+    };
+  }, [isLoaded, isSignedIn, getToken]);
+
+  return { isSignedIn, isClerkLoaded: isLoaded };
 }
 
-export default useAuthReq
+export default useAuthReq;
