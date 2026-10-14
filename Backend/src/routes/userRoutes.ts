@@ -10,4 +10,4 @@ router.post("/sync",requireAuth() ,synUser);
 
 export default router;
 
- 
+  

@@ -13,7 +13,8 @@ const app = express();
 // =========================
 // Middleware
 // =========================
-app.use(cors({ origin:ENV.FRONTEND_URL}));
+app.use(cors({ origin:ENV.FRONTEND_URL, credentials: true}));
+console.log("CORS origin:", ENV.FRONTEND_URL);
 app.use(clerkMiddleware());  // - auth obj will be attached to the req
 app.use(express.json()); // - parse json req body
 app.use(express.urlencoded({extended:true})) //- parse from the data
@@ -22,7 +23,7 @@ app.use(express.urlencoded({extended:true})) //- parse from the data
 // Routes
 // =========================
 
-app.get("/", (_req, res) => {
+app.get("/", (req, res) => {
     res.status(200).json({
         message: "Welcome to ShopStack API",
         endpoints: {
@@ -45,8 +46,6 @@ const PORT = ENV.PORT || 3000;
 
 const startServer = async (): Promise<void> => {
     try {
-        //await connectDB();
-
         app.listen(PORT, () => {
             console.log(`Server is running on http://localhost:${PORT}`);
         });
