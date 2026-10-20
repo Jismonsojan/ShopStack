@@ -22,17 +22,17 @@ export const getMyProducts = async () => {
     return data;
 }
 
-export const createProducts = async (productData) => {
+export const createProduct = async (productData) => {
     const { data } = await api.post("/products",productData);
     return data;
 }
 
-export const updateProducts = async ({ id, ...productData}) => {
+export const updateProduct = async ({ id, ...productData}) => {
     const { data } = await api.put(`/products/${id}`,productData);
     return data;
 }
 
-export const deleteProducts = async (id) => {
+export const deleteProduct = async (id) => {
     const { data } = await api.delete(`/products/${id}`);
     return data;
 }
