@@ -14,12 +14,12 @@ router.get("/my", requireAuth(), productController.getMyProducts);
 router.get("/:id", productController.getProductById);
 
 // POST /api/products - Create new product
-router.get("/my", requireAuth(), productController.createProduct);
+router.post("/", requireAuth(), productController.createProduct);
 
 // PUT /api/products/:id - Update product
-router.get("/:id", requireAuth(), productController.updateProduct);
+router.put("/:id", requireAuth(), productController.updateProduct);
 
 // DELETE /api/products/my - Delete Product
-router.get("/:id", requireAuth(), productController.deleteProduct);
+router.delete("/:id", requireAuth(), productController.deleteProduct);
 
 export default router; 
