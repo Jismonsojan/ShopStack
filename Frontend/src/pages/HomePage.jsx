@@ -1,4 +1,4 @@
-import { useProduct } from "../hooks/useProducts";
+import { useProducts } from "../hooks/useProducts";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ProductCard from "../components/ProductCard";
 import { Link } from "react-router";
@@ -6,7 +6,7 @@ import { PackageIcon, SparklesIcon } from "lucide-react";
 import { SignInButton } from "@clerk/react";
 
 const HomePage = () => {
-  const { data: products, isLoading, error } = useProduct();
+  const { data: products, isLoading, error } = useProducts();
 
   if (isLoading) return <LoadingSpinner />;
 
@@ -21,8 +21,8 @@ const HomePage = () => {
   return (
     <div className="space-y-10">
       {/* Hero Section */}
-      <section className="w-full min-h-[500px] mt-3 bg-linear-to-br from-base-300 via-base-200 overflow-hidden rounded-box">
-        <div className="max-w-7xl mx-auto flex flex-col-reverse lg:flex-row w-full min-h-[500px] gap-0">
+      <section className="w-full min-h-125 mt-3 bg-linear-to-br from-base-300 via-base-200 overflow-hidden rounded-box">
+        <div className="max-w-7xl mx-auto flex flex-col-reverse lg:flex-row w-full min-h-125 gap-0">
           {/* Hero Content */}
           <div className="w-full lg:w-1/2 flex flex-col justify-center items-center lg:items-start text-center lg:text-left p-8 lg:p-12">
             <h1 className="text-4xl lg:text-5xl font-bold leading-tight">
@@ -42,7 +42,7 @@ const HomePage = () => {
           </div>
 
           {/* Hero Image */}
-          <div className="relative w-full lg:w-1/2 h-[300px] lg:h-[500px]">
+          <div className="relative w-full lg:w-1/2 h-75 lg:h-125">
             <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full scale-110" />
 
             <img
