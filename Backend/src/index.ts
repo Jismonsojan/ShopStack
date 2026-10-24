@@ -40,18 +40,6 @@ app.use("/api/products",productRoutes);
 app.use("/api/comments",commentRoutes);
 
 
-if(ENV.NODE_ENV === "production"){
-    const __dirname = path.resolve();
-
-    //serve static files from frontend/dist
-    app.use(express.static(path.join(__dirname, "../frontend/dist")));
-
-    //handle SPA routing - send all non-API routes to index.html - react app
-    app.get("/{*any}", (req, res) => {
-        res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
-    })
-}
-
 // =========================
 // Server
 // =========================
