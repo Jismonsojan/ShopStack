@@ -19,8 +19,17 @@ export const useProduct = (id) => {
 
 //Hook for update a product
 export const useUpdateProduct = () => {
-    return useMutation( { mutationFn: updateProduct });
-}
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateProduct,
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product", variables.id] });
+      queryClient.invalidateQueries({ queryKey: ["myProducts"] });
+    },
+  });
+};
 
 //Hook for Delete product Details
 export const useDeleteProduct = () => {
@@ -33,6 +42,8 @@ export const useDeleteProduct = () => {
     },
   });
 };
+
+
 
 export const useMyProducts = () => {
   return useQuery({ queryKey: ["myProducts"], queryFn: getMyProducts });
